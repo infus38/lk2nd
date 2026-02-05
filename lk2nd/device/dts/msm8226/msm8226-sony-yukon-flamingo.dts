@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <skeleton32.dtsi>
+#include <lk2nd.dtsi>
+
+/ {
+    compatible = "qcom,msm8226-mtp", "qcom,msm8226", "qcom,mtp";
+	qcom,board-id = <QCOM_BOARD_ID_MTP 0>;
+    qcom,msm-id = <145 0x20000>,
+        <158 0x20000>,
+	    <159 0x20000>,
+	    <198 0x20000>,
+	    <205 0x20000>,
+	    <220 0x20000>,
+	    <221 0x20000>,
+	    <222 0x20000>,
+	    <223 0x20000>;
+};
+
+&lk2nd {
+    sony-yukon-flamingo-RITA {
+        model = "Sony Xperia E3 (8226|SS)";
+        compatible = "sony,yukon-flamingo";
+
+        lk2nd,match-cmdline = "*androidboot.sim_number=ss androidboot.band_select=rita*";
+
+        /*
+         * lk2nd,match-panel;
+         * panel {
+         *     compatible = "lk2nd,panel";
+         *     qcom,mdss_dsi_truly_hx8379c_fwvga_video {};
+         *     qcom,mdss_dsi_ofilm_hx8379c_fwvga_video {};
+         * };
+         */
+
+        gpio-keys {
+            compatible = "gpio-keys";
+
+            volume-up {
+                lk2nd,code = <KEY_VOLUMEUP>;
+                gpios = <&pmic_pon GPIO_PMIC_RESIN 0>;
+            };
+
+            volume-down {
+                lk2nd,code = <KEY_VOLUMEDOWN>;
+                gpios = <&tlmm 106 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            };
+        };
+    };
+
+    sony-yukon-flamingo-REX {
+        model = "Sony Xperia E3 Dual (8226|DS)";
+        compatible = "sony,yukon-flamingo";
+
+        lk2nd,match-cmdline = "*androidboot.sim_number=ds androidboot.band_select=rex*";
+
+        /*
+         * lk2nd,match-panel;
+         * panel {
+         *     compatible = "lk2nd,panel";
+         *     qcom,mdss_dsi_truly_hx8379c_fwvga_video {};
+         *     qcom,mdss_dsi_ofilm_hx8379c_fwvga_video {};
+         * };
+         */
+
+        gpio-keys {
+            compatible = "gpio-keys";
+
+            volume-up {
+                lk2nd,code = <KEY_VOLUMEUP>;
+                gpios = <&pmic_pon GPIO_PMIC_RESIN 0>;
+            };
+
+            volume-down {
+                lk2nd,code = <KEY_VOLUMEDOWN>;
+                gpios = <&tlmm 106 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            };
+        };
+    };
+};
