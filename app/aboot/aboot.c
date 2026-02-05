@@ -1613,7 +1613,7 @@ int boot_linux_from_mmc(void)
 	void *vbmeta_image_buf = NULL;
 	uint32_t vbmeta_image_sz = 0;
 #endif
-	char *ptn_name = "boot";
+	const char *ptn_name = "boot";
 #if DEVICE_TREE
 	void * image_buf = NULL;
 	unsigned int dtb_size = 0;
@@ -1650,8 +1650,9 @@ int boot_linux_from_mmc(void)
 	}
 
 	if (boot_into_recovery) {
-		if (partition_get_index("recovery") != INVALID_PTN) {
-			ptn_name = "recovery";
+		const char *recovery_ptn = lk2nd_device_get_recovery_partition();
+		if (partition_get_index(recovery_ptn) != INVALID_PTN) {
+			ptn_name = recovery_ptn;
 		}
 	}
 

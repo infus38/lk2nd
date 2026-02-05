@@ -172,6 +172,17 @@ them in the device node and lk2nd will use them instead of autodetecting.
 	qcom,board-id = <0xCE08FF01 1>;
 ```
 
+### Custom recovery partition name
+
+Some devices use a non-standard partition name for the recovery image.
+This can be specified in the device tree using the following property:
+
+```
+	lk2nd,recovery-partition = "<name>";
+```
+
+When omitted, lk2nd falls back to the standard "recovery" partition.
+
 ### Single-key navigation
 
 On some devices, such as smartwatches, there is only one key available for

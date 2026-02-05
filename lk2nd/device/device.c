@@ -33,6 +33,16 @@ uint32_t lk2nd_device_get_sd_mmc_slot_num(void)
 	return lk2nd_dev.sd_mmc_slot_number;
 }
 
+/**
+ * lk2nd_device_get_recovery_partition() - Get the recovery partition name.
+ */
+const char *lk2nd_device_get_recovery_partition(void) {
+	if (lk2nd_dev.recovery_partition)
+		return lk2nd_dev.recovery_partition;
+
+	return "recovery";
+}
+
 static int find_device_node(const void *dtb)
 {
 	int lk2nd_node, node, ret;
@@ -143,6 +153,10 @@ static void parse_dtb(const void *dtb)
 	val = fdt_stringlist_get(dtb, node, "lk2nd,menu-key-strings", 1, &len);
 	if (val && len > 0)
 		lk2nd_dev.menu_keys.select = strndup(val, len);
+
+	val = fdt_getprop(dtb, node, "lk2nd,recovery-partition", &len);
+	if (val && len > 0)
+		lk2nd_dev.recovery_partition = strndup(val, len);
 
 	lk2nd_dev.sd_mmc_slot_number = sdhc_slot_get(dtb, node);
 
