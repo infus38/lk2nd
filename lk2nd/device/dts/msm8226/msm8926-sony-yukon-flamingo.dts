@@ -18,6 +18,7 @@
         compatible = "sony,yukon-flamingo";
 
         lk2nd,match-cmdline = "*androidboot.sim_number=ss androidboot.band_select=gina*";
+        lk2nd,recovery-partition = "FOTAKernel";
 
         /*
          * lk2nd,match-panel;

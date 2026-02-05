@@ -23,6 +23,7 @@
         compatible = "sony,yukon-flamingo";
 
         lk2nd,match-cmdline = "*androidboot.sim_number=ss androidboot.band_select=rita*";
+        lk2nd,recovery-partition = "FOTAKernel";
 
         /*
          * lk2nd,match-panel;
@@ -53,6 +54,7 @@
         compatible = "sony,yukon-flamingo";
 
         lk2nd,match-cmdline = "*androidboot.sim_number=ds androidboot.band_select=rex*";
+        lk2nd,recovery-partition = "FOTAKernel";
 
         /*
          * lk2nd,match-panel;
