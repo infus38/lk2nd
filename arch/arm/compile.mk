@@ -26,6 +26,26 @@ $(BUILDDIR)/%.Ao: %.cpp $(SRCDEPS)
 	$(NOECHO)$(CC) $(CFLAGS) $(CPPFLAGS) $(INCLUDES) -c $< -MD -MT $@ -MF $(@:%o=%d) -o $@
 
 # assembly is always compiled in ARM mode at the moment
+ifeq ($(TOOLCHAIN),llvm)
+define compile_asm_llvm
+	@$(MKDIR)
+	@echo compiling $<
+	$(NOECHO)$(CC) $(1) $(CFLAGS) $(ASMFLAGS) $(INCLUDES) -E -x assembler-with-cpp \
+		-MD -MT $@ -MF $(@:%o=%d) $< -o $@.pp
+	$(NOECHO)$(AS) $(ASFLAGS) $@.pp -o $@
+	$(NOECHO)$(RM) $@.pp
+endef
+
+$(BUILDDIR)/%.Ao: %.S $(SRCDEPS)
+	$(call compile_asm_llvm,)
+
+ifeq ($(ENABLE_TRUSTZONE), 1)
+ASM_TZ_CPPFLAGS := -DENABLE_TRUSTZONE
+endif
+
+$(BUILDDIR)/%.o: %.S $(SRCDEPS)
+	$(call compile_asm_llvm,$(ASM_TZ_CPPFLAGS))
+else
 $(BUILDDIR)/%.Ao: %.S $(SRCDEPS)
 	@$(MKDIR)
 	@echo compiling $<
@@ -41,4 +61,5 @@ $(BUILDDIR)/%.o: %.S $(SRCDEPS)
 	@$(MKDIR)
 	@echo compiling $<
 	$(NOECHO)$(CC) $(CFLAGS) $(ASMFLAGS) $(INCLUDES) -c $< -MD -MT $@ -MF $(@:%o=%d) -o $@
+endif
 endif

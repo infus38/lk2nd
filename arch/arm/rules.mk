@@ -79,6 +79,9 @@ ifeq ($(ENABLE_THUMB),true)
 THUMBCFLAGS := -mthumb -D__thumb__
 THUMBINTERWORK := -mthumb-interwork
 endif
+ifeq ($(TOOLCHAIN),llvm)
+THUMBINTERWORK :=
+endif
 
 INCLUDES += \
 	-I$(LOCAL_DIR)/include
@@ -112,6 +115,7 @@ THUMBINTERWORK:=
 endif
 
 CFLAGS += $(THUMBINTERWORK)
+ASFLAGS += $(filter -mcpu=% -march=% -mfpu=% -mfloat-abi=% -mthumb -marm,$(CFLAGS) $(THUMBCFLAGS))
 
 # make sure some bits were set up
 MEMVARS_SET := 0
@@ -125,7 +129,11 @@ ifeq ($(MEMVARS_SET),0)
 $(error missing MEMBASE or MEMSIZE variable, please set in target rules.mk)
 endif
 
+ifeq ($(TOOLCHAIN),llvm)
+# Set by top-level makefile in LLVM mode.
+else
 LIBGCC := $(shell $(TOOLCHAIN_PREFIX)gcc $(CFLAGS) $(THUMBCFLAGS) -print-libgcc-file-name)
+endif
 #$(info LIBGCC = $(LIBGCC))
 
 # potentially generated files that should be cleaned out with clean make rule

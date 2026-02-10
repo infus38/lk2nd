@@ -74,8 +74,15 @@ ifeq ($(ENABLE_EARLY_ETHERNET),1)
   CFLAGS += -DENABLE_EARLY_ETHERNET=1
 endif
 
-# setup toolchain prefix
+# setup toolchain
+TOOLCHAIN ?= gcc
 TOOLCHAIN_PREFIX ?= arm-eabi-
+CLANG ?= clang
+CLANG_TRIPLE ?= $(patsubst %-,%,$(notdir $(TOOLCHAIN_PREFIX)))
+ifeq ($(strip $(CLANG_TRIPLE)),)
+CLANG_TRIPLE := arm-none-eabi
+endif
+CLANG_TARGET := $(CLANG) --target=$(CLANG_TRIPLE)
 CFLAGS += -fstack-protector-all
 CFLAGS += -fno-strict-overflow
 CPPFLAGS := -fno-exceptions -fno-rtti -fno-threadsafe-statics
@@ -248,16 +255,72 @@ DEPS := $(ALLOBJS:%o=%d) $(addsuffix .d,$(ALLDTBS))
 
 # default to no ccache
 CCACHE ?= 
-CC := $(CCACHE) $(TOOLCHAIN_PREFIX)gcc
-ifeq ($(LD),ld)
-LD := $(TOOLCHAIN_PREFIX)ld
+
+ifeq ($(TOOLCHAIN),llvm)
+CC_DEFAULT := $(CCACHE) $(CLANG_TARGET)
+LD_DEFAULT := ld.lld
+AS_DEFAULT := $(TOOLCHAIN_PREFIX)as
+STRIP_DEFAULT := llvm-strip
+OBJDUMP_DEFAULT := llvm-objdump
+OBJCOPY_DEFAULT := llvm-objcopy
+CPPFILT_DEFAULT := $(if $(shell command -v llvm-cxxfilt 2>/dev/null),llvm-cxxfilt,c++filt)
+SIZE_DEFAULT := llvm-size
+NM_DEFAULT := llvm-nm
+CPP_DEFAULT := $(CLANG_TARGET) -E
+HOSTCC_DEFAULT := $(CLANG)
+else
+CC_DEFAULT := $(CCACHE) $(TOOLCHAIN_PREFIX)gcc
+LD_DEFAULT := $(TOOLCHAIN_PREFIX)ld
+AS_DEFAULT := $(TOOLCHAIN_PREFIX)as
+STRIP_DEFAULT := $(TOOLCHAIN_PREFIX)strip
+OBJDUMP_DEFAULT := $(TOOLCHAIN_PREFIX)objdump
+OBJCOPY_DEFAULT := $(TOOLCHAIN_PREFIX)objcopy
+CPPFILT_DEFAULT := $(TOOLCHAIN_PREFIX)c++filt
+SIZE_DEFAULT := $(TOOLCHAIN_PREFIX)size
+NM_DEFAULT := $(TOOLCHAIN_PREFIX)nm
+CPP_DEFAULT := $(TOOLCHAIN_PREFIX)cpp
+HOSTCC_DEFAULT := gcc
 endif
-STRIP := $(TOOLCHAIN_PREFIX)strip
-OBJDUMP := $(TOOLCHAIN_PREFIX)objdump
-OBJCOPY := $(TOOLCHAIN_PREFIX)objcopy
-CPPFILT := $(TOOLCHAIN_PREFIX)c++filt
-SIZE := $(TOOLCHAIN_PREFIX)size
-NM := $(TOOLCHAIN_PREFIX)nm
+
+define set_if_default_or_undefined
+ifneq ($$(filter default undefined,$$(origin $(1))),)
+$(1) := $$($(2))
+endif
+endef
+
+$(eval $(call set_if_default_or_undefined,CC,CC_DEFAULT))
+$(eval $(call set_if_default_or_undefined,LD,LD_DEFAULT))
+$(eval $(call set_if_default_or_undefined,AS,AS_DEFAULT))
+$(eval $(call set_if_default_or_undefined,STRIP,STRIP_DEFAULT))
+$(eval $(call set_if_default_or_undefined,OBJDUMP,OBJDUMP_DEFAULT))
+$(eval $(call set_if_default_or_undefined,OBJCOPY,OBJCOPY_DEFAULT))
+$(eval $(call set_if_default_or_undefined,CPPFILT,CPPFILT_DEFAULT))
+$(eval $(call set_if_default_or_undefined,SIZE,SIZE_DEFAULT))
+$(eval $(call set_if_default_or_undefined,NM,NM_DEFAULT))
+$(eval $(call set_if_default_or_undefined,CPP,CPP_DEFAULT))
+$(eval $(call set_if_default_or_undefined,HOSTCC,HOSTCC_DEFAULT))
+
+ifeq ($(TOOLCHAIN),llvm)
+ifeq ($(origin LIBGCC), undefined)
+CLANG_RESOURCE_DIR := $(shell $(CLANG_TARGET) --print-resource-dir 2>/dev/null)
+LIBGCC_CANDIDATES := \
+	$(CLANG_RESOURCE_DIR)/lib/baremetal/libclang_rt.builtins-arm*.a \
+	$(CLANG_RESOURCE_DIR)/lib/linux/libclang_rt.builtins-arm*.a \
+	$(CLANG_RESOURCE_DIR)/lib/*/libclang_rt.builtins-arm*.a \
+	/usr/lib/gcc/$(CLANG_TRIPLE)/*/thumb/v7-a/nofp/libgcc.a \
+	/usr/lib/gcc/$(CLANG_TRIPLE)/*/libgcc.a \
+	/usr/lib/gcc/$(CLANG_TRIPLE)/*/*/libgcc.a \
+	/usr/lib/gcc/$(CLANG_TRIPLE)/*/*/*/libgcc.a \
+	/usr/lib/gcc-cross/$(CLANG_TRIPLE)/*/thumb/v7-a/nofp/libgcc.a \
+	/usr/lib/gcc-cross/$(CLANG_TRIPLE)/*/libgcc.a \
+	/usr/lib/gcc-cross/$(CLANG_TRIPLE)/*/*/libgcc.a \
+	/usr/lib/gcc-cross/$(CLANG_TRIPLE)/*/*/*/libgcc.a
+LIBGCC := $(firstword $(wildcard $(LIBGCC_CANDIDATES)))
+endif
+ifeq ($(strip $(LIBGCC)),)
+$(error LLVM toolchain mode requires an ARM builtins runtime. Set LIBGCC=/path/to/libclang_rt.builtins-arm.a or libgcc.a)
+endif
+endif
 
 # comment out or override if you want to see the full output of each command
 NOECHO ?= @
