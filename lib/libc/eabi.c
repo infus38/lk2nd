@@ -22,6 +22,7 @@
 
 /* some cruft we have to define when using the linux toolchain */
 #include <unwind.h>
+#include <string.h>
 
 #if defined(__ARM_EABI_UNWINDER__) && __ARM_EABI_UNWINDER__
 
@@ -34,12 +35,12 @@ _Unwind_Reason_Code __aeabi_unwind_cpp_pr0(_Unwind_State state, _Unwind_Control_
 
 _Unwind_Reason_Code __aeabi_unwind_cpp_pr1(_Unwind_State state, _Unwind_Control_Block *ucbp, _Unwind_Context *context)
 {
-        return _URC_FAILURE;
+	return _URC_FAILURE;
 }
 
 _Unwind_Reason_Code __aeabi_unwind_cpp_pr2(_Unwind_State state, _Unwind_Control_Block *ucbp, _Unwind_Context *context)
 {
-        return _URC_FAILURE;
+	return _URC_FAILURE;
 }
 
 #endif
@@ -49,3 +50,43 @@ void raise(void)
 {
 }
 
+/* Clang lowers some memory operations to AEABI helper symbols. */
+void __aeabi_memcpy(void *dest, const void *src, size_t n)
+{
+	memcpy(dest, src, n);
+}
+
+void __aeabi_memmove(void *dest, const void *src, size_t n)
+{
+	memmove(dest, src, n);
+}
+
+void __aeabi_memset(void *dest, size_t n, int c)
+{
+	memset(dest, c, n);
+}
+
+void __aeabi_memclr(void *dest, size_t n)
+{
+	memset(dest, 0, n);
+}
+
+void __aeabi_memcpy4(void *dest, const void *src, size_t n)
+	__attribute__((alias("__aeabi_memcpy")));
+void __aeabi_memcpy8(void *dest, const void *src, size_t n)
+	__attribute__((alias("__aeabi_memcpy")));
+
+void __aeabi_memmove4(void *dest, const void *src, size_t n)
+	__attribute__((alias("__aeabi_memmove")));
+void __aeabi_memmove8(void *dest, const void *src, size_t n)
+	__attribute__((alias("__aeabi_memmove")));
+
+void __aeabi_memset4(void *dest, size_t n, int c)
+	__attribute__((alias("__aeabi_memset")));
+void __aeabi_memset8(void *dest, size_t n, int c)
+	__attribute__((alias("__aeabi_memset")));
+
+void __aeabi_memclr4(void *dest, size_t n)
+	__attribute__((alias("__aeabi_memclr")));
+void __aeabi_memclr8(void *dest, size_t n)
+	__attribute__((alias("__aeabi_memclr")));
