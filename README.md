@@ -85,7 +85,13 @@ write the log to standard output.
 Generally, this should be enough to build lk2nd:
 
 ```
-$ make TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
+$ make TOOLCHAIN=gcc TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
+```
+
+To build with LLVM/Clang toolchain binaries:
+
+```
+$ make TOOLCHAIN=llvm TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
 ```
 
 See [building.md](Documentation/building.md) for more info.
@@ -95,4 +101,3 @@ Ask on [`#lk2nd:postmarketos.org`](https://matrix.to/#/#lk2nd:postmarketos.org) 
 
 [PSCI]: https://developer.arm.com/architectures/system-architectures/software-standards/psci
 [Little Kernel Embedded Operating System]: https://github.com/littlekernel/lk
-

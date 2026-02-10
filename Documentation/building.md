@@ -31,10 +31,18 @@ Check targets.md for the make target you should use below.
 (It depends on the SoC of your device.)
 
 ```
-$ make TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
+$ make TOOLCHAIN=gcc TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
+```
+
+To build with full LLVM/Clang toolchain binaries instead:
+
+```
+$ make TOOLCHAIN=llvm TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msmXXXX
 ```
 
 Replace `TOOLCHAIN_PREFIX` with the path to your tool chain.
+When `TOOLCHAIN=llvm`, you can set `LIBGCC=/path/to/libclang_rt.builtins-arm.a`
+or `LIBGCC=/path/to/libgcc.a` if auto-detection is not suitable for your setup.
 `lk2nd.img` is built and placed into `build-lk2nd-msmXXXX/lk2nd.img`.
 
 ## Building lk1st
