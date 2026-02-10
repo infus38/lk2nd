@@ -7,7 +7,7 @@ APPSBOOTHEADER_DIR  := $(BOOTLOADER_OUT)/../..
 endif
 
 SRC_DIR  := target/$(TARGET)/tools
-COMPILER := gcc
+COMPILER ?= $(HOSTCC)
 
 ifeq ($(EMMC_BOOT), 1)
   APPSBOOTHDR_FILES := EMMCBOOT.MBN
